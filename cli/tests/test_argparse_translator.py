@@ -352,6 +352,34 @@ def test_description_cleaning_pipe_union():
     assert " | " not in description
 
 
+def test_description_cleaning_nested():
+    """Test that nested types are cleaned in descriptions."""
+    doc = """Summary line with nested type.
+
+    param : Annotated[Optional[Union[int, str]], "metadata"]
+    Another line.
+    """
+
+    translator = ArgparseTranslator(sample_function)
+    description = translator._build_description(doc)  # type: ignore
+
+    assert "param : int or str or None" in description
+    assert "Annotated[" not in description
+    assert "Optional[" not in description
+    assert "Union[" not in description
+
+
+def test_description_cleaning_complex_nested():
+    """Test that complex nested types are cleaned in descriptions."""
+    doc = """Summary.
+
+    param : Union[Dict[str, int], List[str]]
+    """
+    translator = ArgparseTranslator(sample_function)
+    description = translator._build_description(doc)  # type: ignore
+    assert "param : Dict[str, int] or List[str]" in description
+
+
 def test_custom_argument_groups():
     """Test adding custom argument groups."""
     custom_groups = [
