@@ -1,6 +1,5 @@
 """Unit tests for MCPService."""
 
-# flake8: noqa=W0621
 # pylint: disable=W0621,W0212
 
 import json

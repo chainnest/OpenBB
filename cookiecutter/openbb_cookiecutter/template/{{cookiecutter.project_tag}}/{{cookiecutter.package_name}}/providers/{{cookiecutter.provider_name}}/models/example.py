@@ -16,7 +16,7 @@ be entirely custom, or inherit from the OpenBB standardized models.
 This file shows an example of how to integrate data from a provider.
 """
 # pylint: disable=unused-argument
-from typing import Any, Optional
+from typing import Any
 
 from openbb_core.provider.abstract.data import Data
 from openbb_core.provider.abstract.fetcher import Fetcher

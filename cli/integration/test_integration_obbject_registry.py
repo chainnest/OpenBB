@@ -4,7 +4,6 @@ from openbb_cli.argparse_translator.obbject_registry import Registry
 from openbb_core.app.model.obbject import OBBject
 
 # pylint: disable=unused-variable
-# ruff: noqa: disable=F841
 
 
 def test_registry_operations():
