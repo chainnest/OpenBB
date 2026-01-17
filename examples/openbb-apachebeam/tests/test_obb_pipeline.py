@@ -1,11 +1,12 @@
-import unittest
-from apache_beam.testing.test_pipeline import TestPipeline
-from apache_beam.options.pipeline_options import PipelineOptions
 import asyncio
+import unittest
+
 import apache_beam as beam
-from openbb_yfinance.models.equity_quote import YFinanceEquityQuoteFetcher as quote_fetcher
-from openbb_yfinance.models.equity_profile import YFinanceEquityProfileFetcher as profile_fetcher
+from apache_beam.options.pipeline_options import PipelineOptions
+from apache_beam.testing.test_pipeline import TestPipeline
 from openbb_yfinance.models.company_news import YFinanceCompanyNewsFetcher as news_fetcher
+from openbb_yfinance.models.equity_profile import YFinanceEquityProfileFetcher as profile_fetcher
+from openbb_yfinance.models.equity_quote import YFinanceEquityQuoteFetcher as quote_fetcher
 
 
 class AsyncProcess(beam.DoFn):
@@ -28,21 +29,21 @@ class MyTestCase(unittest.TestCase):
     def test_sample_pipeline(self):
         credentials = {} # Running OBB endpoints which do not require credentials
         debug_sink = beam.Map(print)
-        ticker = 'AAPL'
+        ticker = "AAPL"
 
         with TestPipeline(options=PipelineOptions()) as p:
-            quote = (p | 'Start Quote' >> beam.Create([ticker])
-                     | 'Run Quote' >> beam.ParDo(AsyncProcess(credentials, quote_fetcher))
-                     | 'Print quote' >> debug_sink)
+            (p | "Start Quote" >> beam.Create([ticker])
+               | "Run Quote" >> beam.ParDo(AsyncProcess(credentials, quote_fetcher))
+               | "Print quote" >> debug_sink)
 
-            profile = (p | 'Start Profile' >> beam.Create([ticker])
-                     | 'Run Profile' >> beam.ParDo(AsyncProcess(credentials, profile_fetcher))
-                     | 'Print profile' >> debug_sink)
+            (p | "Start Profile" >> beam.Create([ticker])
+               | "Run Profile" >> beam.ParDo(AsyncProcess(credentials, profile_fetcher))
+               | "Print profile" >> debug_sink)
 
-            news = (p | 'Start News' >> beam.Create([ticker])
-                       | 'Run News' >> beam.ParDo(AsyncProcess(credentials, news_fetcher))
-                       | 'Print nes' >> debug_sink)
+            (p | "Start News" >> beam.Create([ticker])
+               | "Run News" >> beam.ParDo(AsyncProcess(credentials, news_fetcher))
+               | "Print nes" >> debug_sink)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

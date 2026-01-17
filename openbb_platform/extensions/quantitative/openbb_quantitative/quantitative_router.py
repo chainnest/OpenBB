@@ -125,7 +125,7 @@ def capm(data: list[Data], target: str) -> OBBject[CAPMModel]:
     """
     # pylint: disable=import-outside-toplevel
     import statsmodels.api as sm  # noqa
-    from openbb_core.app.utils import (  # noqa``
+    from openbb_core.app.utils import (  # noqa
         basemodel_to_df,
         get_target_columns,
     )

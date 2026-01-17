@@ -172,8 +172,8 @@ def publish(
             cwd=DIR_PLATFORM,
         )
         logger.info("🚧 (5/%s) Building python interface...", STEPS)
-        result = run(
-            [sys.executable, "-c", "import openbb; openbb.build()"],  # noqa: S603
+        result = run(  # noqa: S603
+            [sys.executable, "-c", "import openbb; openbb.build()"],
             cwd=DIR_PLATFORM,
             check=True,
             capture_output=True,
@@ -192,7 +192,7 @@ def publish(
         logger.info("🚭 (7/%s) Smoke testing...", STEPS)
         # TODO: Improve smoke test coverage here
         result = run(  # noqa: S603
-            [  # noqa: S603
+            [
                 sys.executable,
                 "-c",
                 "from openbb import obb; obb.equity.price.historical('AAPL', provider='yfinance')",

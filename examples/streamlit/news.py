@@ -5,7 +5,7 @@
 from datetime import datetime, timedelta
 
 from openbb import obb
-from numpy import nan
+import pandas as pd
 
 import streamlit as st
 
@@ -286,7 +286,7 @@ def main():
                 src = st.session_state.news.loc[i].url
                 date = str(st.session_state.news.loc[i].date)
                 title = st.session_state.news.loc[i].title
-                if text and text is not nan and text != "":
+                if text and not pd.isna(text) and text != "":
                     with st.expander(label=f"{date}  -  {title}", expanded=expanded):
                         st.markdown(
                             f"""
@@ -331,7 +331,7 @@ def main():
                             """,
                                 unsafe_allow_html=True,
                             )
-                            if _images and _images is not nan:
+                            if _images and not pd.isna(_images):
                                 img = _images[0].get("url")
                                 if img is not None:
                                     st.markdown(
@@ -346,7 +346,7 @@ def main():
                                 st.markdown(
                                     f"##### Tags for this story:  \n {_tags}  \n"
                                 )
-                            if _stocks and _stocks is not nan:
+                            if _stocks and not pd.isna(_stocks):
                                 st.markdown(f"##### Stocks mentioned:\n {_stocks}  \n")
                             if _channels:
                                 st.markdown(
@@ -354,10 +354,7 @@ def main():
                                 )
 
                         if st.session_state.selected_provider == "Biztoc":
-                            if st.session_state.news.loc[i].get("images") not in [
-                                None,
-                                nan,
-                            ]:
+                            if not pd.isna(st.session_state.news.loc[i].get("images")):
                                 img = st.session_state.news.loc[i].images[0].get("s")
                                 img = (
                                     st.session_state.news.loc[i].images.get("o")
@@ -392,7 +389,7 @@ def main():
                             st.markdown(text, unsafe_allow_html=True)
                             if _url:
                                 st.write(_url)
-                            if _stocks and _stocks is not nan:
+                            if _stocks and not pd.isna(_stocks):
                                 st.divider()
                                 st.markdown(f"##### Stocks mentioned:\n {_stocks}  \n")
 
@@ -431,7 +428,7 @@ def main():
                                 st.markdown(
                                     f"##### Tags for this story:  \n {_tags}  \n"
                                 )
-                            if _stocks and _stocks is not nan:
+                            if _stocks and not pd.isna(_stocks):
                                 st.markdown(f"##### Stocks mentioned:\n {_stocks}  \n")
 
             st.divider()
