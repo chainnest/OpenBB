@@ -169,16 +169,67 @@ class ArgparseTranslator:
             """Clean up type annotations for human readability."""
             # Handle pipe unions: int | str -> int or str
             type_str = re.sub(r"\s*\|\s*", " or ", type_str)
-            # Handle Annotated[type, ...] -> type
-            type_str = re.sub(r"Annotated\[\s*([^,\]]+).*?\]", r"\1", type_str)
-            # Handle Union[A, B] -> A or B
-            type_str = re.sub(
-                r"Union\[\s*(.*?)\s*\]",
-                lambda m: m.group(1).replace(", ", " or "),
-                type_str,
-            )
-            # Handle Optional[A] -> A or None
-            type_str = re.sub(r"Optional\[\s*(.*?)\s*\]", r"\1 or None", type_str)
+
+            while True:
+                match = re.search(r"(Annotated|Union|Optional)\[", type_str)
+                if not match:
+                    break
+
+                start_index = match.start()
+                wrapper = match.group(1)
+
+                # Find the matching closing bracket
+                bracket_start = match.end() - 1
+                depth = 0
+                end_index = -1
+                for i in range(bracket_start, len(type_str)):
+                    if type_str[i] == "[":
+                        depth += 1
+                    elif type_str[i] == "]":
+                        depth -= 1
+                        if depth == 0:
+                            end_index = i
+                            break
+
+                if end_index == -1:  # Unbalanced brackets
+                    break
+
+                inner = type_str[bracket_start + 1 : end_index]
+
+                if wrapper == "Annotated":
+                    # First argument only
+                    inner_depth = 0
+                    first_arg = inner
+                    for i, char in enumerate(inner):
+                        if char == "[":
+                            inner_depth += 1
+                        elif char == "]":
+                            inner_depth -= 1
+                        elif char == "," and inner_depth == 0:
+                            first_arg = inner[:i]
+                            break
+                    replacement = first_arg.strip()
+                elif wrapper == "Union":
+                    # Comma to " or "
+                    inner_depth = 0
+                    parts = []
+                    start = 0
+                    for i, char in enumerate(inner):
+                        if char == "[":
+                            inner_depth += 1
+                        elif char == "]":
+                            inner_depth -= 1
+                        elif char == "," and inner_depth == 0:
+                            parts.append(inner[start:i].strip())
+                            start = i + 1
+                    parts.append(inner[start:].strip())
+                    replacement = " or ".join(parts)
+                elif wrapper == "Optional":
+                    replacement = f"{inner.strip()} or None"
+                else:
+                    replacement = inner
+
+                type_str = type_str[:start_index] + replacement + type_str[end_index + 1 :]
 
             return type_str.strip()
 
